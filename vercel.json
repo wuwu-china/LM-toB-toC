@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build -- --mode hosted",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/(map|advisor|compete|workspace|flow)", "destination": "/index.html" },
+    { "source": "/(workspace|flow|p|guide|prd|proposal)/:id", "destination": "/index.html" }
+  ]
+}

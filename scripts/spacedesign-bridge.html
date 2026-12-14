@@ -1,0 +1,69 @@
+<style>
+  .space-live-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  .space-preview-state {
+    position: fixed; z-index: 101; left: 12px; bottom: 12px;
+    max-width: calc(100% - 24px); padding: 6px 10px; border-radius: 8px;
+    background: var(--bg-soft); color: var(--muted); border: 1px solid var(--line);
+    font: 12px/1.5 system-ui, sans-serif;
+  }
+  .space-preview-state a, .space-preview-state button { margin-left: 8px; color: var(--accent-fg); }
+  .space-preview-state button { padding: 0; background: none; border: 0; cursor: pointer; text-decoration: underline; font: inherit; }
+</style>
+<div class="space-preview-state" aria-live="polite">
+  <span id="space-preview-message">正在连接本地工作台…</span>
+  <button id="space-preview-snapshot" type="button" hidden>查看离线快照</button>
+  <a id="space-preview-open" href="http://127.0.0.1:5173/" target="_blank" rel="noopener">打开本地工作台</a>
+</div>
+<iframe id="space-live-frame" class="space-live-frame" title="LLM 范式工作台实时预览" hidden></iframe>
+<iframe id="space-probe" title="本地工作台连接状态" hidden></iframe>
+<script>
+  (() => {
+    const origin = 'http://127.0.0.1:5173'
+    const snapshot = document.getElementById('root')
+    const live = document.getElementById('space-live-frame')
+    const probe = document.getElementById('space-probe')
+    const message = document.getElementById('space-preview-message')
+    const open = document.getElementById('space-preview-open')
+    const snapshotButton = document.getElementById('space-preview-snapshot')
+    snapshot.hidden = true
+    snapshotButton.addEventListener('click', () => {
+      snapshot.hidden = !snapshot.hidden
+      message.textContent = snapshot.hidden ? '本地工作台未连接，正在等待实时预览。' : '离线快照 · 内容可能早于当前源码。'
+      snapshotButton.textContent = snapshot.hidden ? '查看离线快照' : '收起离线快照'
+    })
+    let connected = false
+    let timer
+
+    function check() {
+      probe.src = origin + '/_spacedesign-status.html?t=' + Date.now()
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        if (connected) live.removeAttribute('src')
+        connected = false
+        live.hidden = true
+        if (snapshot.hidden) message.textContent = '本地工作台未连接，正在等待实时预览。'
+        snapshotButton.hidden = false
+        open.hidden = false
+      }, 2500)
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== probe.contentWindow || event.origin !== origin || event.data !== 'llm-paradigms:ready') return
+      clearTimeout(timer)
+      if (connected) return
+      const path = location.hash.slice(1)
+      live.src = origin + (/^\/(?!\/)/.test(path) ? path : '/')
+      connected = true
+      live.hidden = false
+      snapshot.hidden = true
+      snapshotButton.hidden = true
+      snapshotButton.textContent = '查看离线快照'
+      message.textContent = '实时预览 · 本地工作台'
+      open.hidden = true
+    })
+
+    check()
+    setInterval(check, 4500)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
+  })()
+</script>
