@@ -1,7 +1,5 @@
 # LLM 范式工作台
 
-**[打开在线演示](https://llm-paradigms-workbench.vercel.app/) · [直达 14 个范式地图](https://llm-paradigms-workbench.vercel.app/map)**
-
 **用 14 个可交互示例，理解大模型在 B 端、C 端能做什么产品，以及怎么判断值不值得做。**
 
 首次体验建议从「范式地图」选一个业务场景，打开 Demo 点击「体验离线示例」，再通过「产品方法论」查看设计要点、验收指标、PRD 样例与落地案例。公开演示无需注册或 API Key。真实模型、实时生成与联网能力在本地开通。
@@ -68,8 +66,8 @@
 需要 Node.js 22 或更新版本及 npm。安装后默认只监听本机，Vite 在 5173，Express API 代理在 8787。
 
 ```sh
-git clone https://github.com/wuwu-china/LLM-.git
-cd LLM-
+git clone https://github.com/wuwu-china/LM-toB-toC.git
+cd LM-toB-toC
 npm ci
 npm run dev
 ```
